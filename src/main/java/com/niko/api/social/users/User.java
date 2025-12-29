@@ -2,12 +2,23 @@ package com.niko.api.social.users;
 
 import java.time.LocalDate;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import jakarta.validation.constraints.Past;
+import jakarta.validation.constraints.Size;
+
 
 public class User {
 	
-	
+	@JsonIgnore
 	private Integer id;
+	
+	@Size(min= 2, message = "Name must be atleast 2 characters")
+	@JsonProperty("user_name")
 	private String name;
+	
+	@Past(message = "Date cannot be in future")
 	private LocalDate birthdate;
 
 	// No-arg constructor, required for fixing Jackson Deserialization issue
