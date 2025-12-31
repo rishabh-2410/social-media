@@ -4,14 +4,17 @@ package com.niko.api.social.users;
 import java.net.URI;
 import java.util.List;
 
-import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import jakarta.validation.Valid;
 
 @RestController
 public class UserController {
@@ -22,14 +25,19 @@ public class UserController {
 		this.service = service;
 	}
 	
-	@GetMapping(path = "/users")
+	
+	
+	@GetMapping(path = "/users", produces = {
+	        MediaType.APPLICATION_JSON_VALUE,
+	        MediaType.APPLICATION_XML_VALUE
+	    })
 	public List<User> retrievAllUsers() {
 		return service.findAll();
 	}
 	
 	
 	@PostMapping(path = "/users")
-	public ResponseEntity<User> createUser(@RequestBody User user) {
+	public ResponseEntity<User> createUser(@Valid @RequestBody User user) {
 		User savedUser = service.save(user);
 		
 		// This will construct a URI location of the newly created user and
@@ -64,9 +72,16 @@ public class UserController {
 		User user = service.findOne(id);
 		
 		if (user == null)
-			throw new UserNotFoundException("id: " + id);
+			throw new UserNotFoundException("User not found for id: " + id);
 		
 		return user;
+		
+	}
+	
+	
+	@DeleteMapping(path = "/users/{id}")
+	public void removeUser(@PathVariable("id") int id) {
+		 service.deleteById(id);
 		
 	}
 }
